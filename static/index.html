@@ -317,7 +317,7 @@
       if (secret) headers["X-Webhook-Secret"] = secret;
 
       try {
-        const res = await fetch("/webhook/ticket", {
+        const res = await fetch("webhook/ticket", {
           method: "POST",
           headers,
           body: JSON.stringify(payload)
@@ -366,8 +366,8 @@
     async function refreshDashboard() {
       try {
         const [healthRes, ticketsRes] = await Promise.all([
-          fetch("/health"),
-          fetch("/api/tickets?limit=20")
+          fetch("health"),
+          fetch("api/tickets?limit=20")
         ]);
         const health = await healthRes.json();
         document.getElementById("health-dot").style.background =
