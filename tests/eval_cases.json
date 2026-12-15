@@ -1,0 +1,226 @@
+[
+  {
+    "id": "en-pay-01",
+    "lang": "en",
+    "message": "I was charged twice for my subscription",
+    "expected_category": "payment",
+    "expected_priority": "high"
+  },
+  {
+    "id": "en-pay-02",
+    "lang": "en",
+    "message": "Stripe failed payment on invoice #4821, card declined.",
+    "expected_category": "payment",
+    "expected_priority": "high"
+  },
+  {
+    "id": "en-pay-03",
+    "lang": "en",
+    "message": "Can I get a PDF receipt for last month's invoice?",
+    "expected_category": "payment",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "en-pay-04",
+    "lang": "en",
+    "message": "Please issue a refund for our canceled billing plan.",
+    "expected_category": "payment",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "ru-pay-01",
+    "lang": "ru",
+    "message": "Деньги списали дважды, подписка не активировалась",
+    "expected_category": "payment",
+    "expected_priority": "high"
+  },
+  {
+    "id": "ru-pay-02",
+    "lang": "ru",
+    "message": "Срочно! Оплата по карте отклонена, тариф отключили.",
+    "expected_category": "payment",
+    "expected_priority": "high"
+  },
+  {
+    "id": "ru-pay-03",
+    "lang": "ru",
+    "message": "Пришлите, пожалуйста, чек и счёт за оплату подписки.",
+    "expected_category": "payment",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "en-dns-01",
+    "lang": "en",
+    "message": "Production SSL certificate expired on api.acme.io",
+    "expected_category": "dns",
+    "expected_priority": "high"
+  },
+  {
+    "id": "en-dns-02",
+    "lang": "en",
+    "message": "Our domain resolves to NXDOMAIN after Cloudflare update",
+    "expected_category": "dns",
+    "expected_priority": "high"
+  },
+  {
+    "id": "en-dns-03",
+    "lang": "en",
+    "message": "How do I add a CNAME record for my custom domain?",
+    "expected_category": "dns",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "ru-dns-01",
+    "lang": "ru",
+    "message": "На проде истёк SSL-сертификат, сайт не открывается по HTTPS",
+    "expected_category": "dns",
+    "expected_priority": "high"
+  },
+  {
+    "id": "ru-dns-02",
+    "lang": "ru",
+    "message": "Подскажите, какую запись DNS добавить для нашего домена?",
+    "expected_category": "dns",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "ru-dns-03",
+    "lang": "ru",
+    "message": "Нужно привязать новый поддомен и выпустить сертификат.",
+    "expected_category": "dns",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "en-bug-01",
+    "lang": "en",
+    "message": "Checkout API returns HTTP 500 error in production",
+    "expected_category": "bug",
+    "expected_priority": "high"
+  },
+  {
+    "id": "en-bug-02",
+    "lang": "en",
+    "message": "Service is down with 503 outage across EU region",
+    "expected_category": "bug",
+    "expected_priority": "high"
+  },
+  {
+    "id": "en-bug-03",
+    "lang": "en",
+    "message": "Export button freezes when filtering large tables",
+    "expected_category": "bug",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "en-bug-04",
+    "lang": "en",
+    "message": "Found a bug where webhook retries log a timeout",
+    "expected_category": "bug",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "ru-bug-01",
+    "lang": "ru",
+    "message": "Сервис не работает, на проде падает ошибка 502",
+    "expected_category": "bug",
+    "expected_priority": "high"
+  },
+  {
+    "id": "ru-bug-02",
+    "lang": "ru",
+    "message": "Приложение упало, API недоступен уже 10 минут",
+    "expected_category": "bug",
+    "expected_priority": "high"
+  },
+  {
+    "id": "ru-bug-03",
+    "lang": "ru",
+    "message": "Нашёл баг в таблице отчётов — фильтр зависает при сортировке",
+    "expected_category": "bug",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "en-acc-01",
+    "lang": "en",
+    "message": "Locked out of my account after 2FA reset",
+    "expected_category": "account",
+    "expected_priority": "high"
+  },
+  {
+    "id": "en-acc-02",
+    "lang": "en",
+    "message": "Need to reset my password and update SSO role",
+    "expected_category": "account",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "en-acc-03",
+    "lang": "en",
+    "message": "Please invite a new teammate with admin permissions",
+    "expected_category": "account",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "ru-acc-01",
+    "lang": "ru",
+    "message": "Не могу войти в аккаунт",
+    "expected_category": "account",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "ru-acc-02",
+    "lang": "ru",
+    "message": "Мой аккаунт заблокирован после смены пароля, срочно помогите",
+    "expected_category": "account",
+    "expected_priority": "high"
+  },
+  {
+    "id": "ru-acc-03",
+    "lang": "ru",
+    "message": "Не приходит код двухфакторной авторизации при входе",
+    "expected_category": "account",
+    "expected_priority": "medium"
+  },
+  {
+    "id": "en-oth-01",
+    "lang": "en",
+    "message": "Where can I download the app?",
+    "expected_category": "other",
+    "expected_priority": "low"
+  },
+  {
+    "id": "en-oth-02",
+    "lang": "en",
+    "message": "Do you have a roadmap for dark mode widgets?",
+    "expected_category": "other",
+    "expected_priority": "low"
+  },
+  {
+    "id": "en-oth-03",
+    "lang": "en",
+    "message": "Hi team, what are your standard support hours?",
+    "expected_category": "other",
+    "expected_priority": "low"
+  },
+  {
+    "id": "ru-oth-01",
+    "lang": "ru",
+    "message": "Где можно скачать мобильное приложение?",
+    "expected_category": "other",
+    "expected_priority": "low"
+  },
+  {
+    "id": "ru-oth-02",
+    "lang": "ru",
+    "message": "Подскажите, планируете ли добавить интеграцию с Notion?",
+    "expected_category": "other",
+    "expected_priority": "low"
+  },
+  {
+    "id": "ru-oth-03",
+    "lang": "ru",
+    "message": "Здравствуйте! Какие у вас часы работы техподдержки?",
+    "expected_category": "other",
+    "expected_priority": "low"
+  }
+]

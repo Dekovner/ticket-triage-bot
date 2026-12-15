@@ -207,6 +207,7 @@
         <div class="presets">
           <button type="button" class="btn-preset" onclick="sendPreset('dns')">DNS / SSL Issue</button>
           <button type="button" class="btn-preset" onclick="sendPreset('payment')">Failed Payment</button>
+          <button type="button" class="btn-preset" onclick="sendPreset('ru_payment')">RU: Double Charge</button>
           <button type="button" class="btn-preset" onclick="sendPreset('duplicate')">Duplicate Webhook Test</button>
         </div>
 
@@ -289,6 +290,12 @@
         user: "billing@contoso.io",
         channel: "email",
         message: "Urgent: Stripe failed payment on invoice #4821 and our card was charged twice (double charge)."
+      }),
+      ru_payment: () => ({
+        event_id: `evt-ru-pay-${Date.now().toString(36)}`,
+        user: "client@example.ru",
+        channel: "telegram",
+        message: "Деньги списали дважды, подписка не активировалась"
       }),
       duplicate: () => ({
         event_id: "evt-duplicate-demo-001",

@@ -21,8 +21,8 @@ jobs:
 
       - name: Lint and format check with ruff
         run: |
-          ruff check app tests
-          ruff format --check app tests
+          ruff check app tests scripts
+          ruff format --check app tests scripts
 
       - name: Run test suite
         run: pytest -v

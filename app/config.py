@@ -8,6 +8,7 @@ from dataclasses import dataclass
 class Settings:
     db_path: str = "./data/tickets.db"
     webhook_secret: str = ""
+    admin_token: str = ""
     llm_api_url: str = "https://api.openai.com/v1/chat/completions"
     llm_api_key: str = ""
     llm_model: str = "gpt-4o-mini"
@@ -20,6 +21,7 @@ def load_settings() -> Settings:
     return Settings(
         db_path=os.getenv("DB_PATH", "./data/tickets.db"),
         webhook_secret=os.getenv("WEBHOOK_SECRET", "").strip(),
+        admin_token=os.getenv("ADMIN_TOKEN", "").strip(),
         llm_api_url=os.getenv("LLM_API_URL", "https://api.openai.com/v1/chat/completions").strip(),
         llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
         llm_model=os.getenv("LLM_MODEL", "gpt-4o-mini").strip(),

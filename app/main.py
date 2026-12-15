@@ -33,6 +33,30 @@ def _verify_webhook_secret(configured: str, provided: str | None) -> None:
         raise HTTPException(status_code=403, detail="Invalid X-Webhook-Secret header")
 
 
+def _verify_admin_token(
+    configured: str,
+    authorization: str | None,
+    x_admin_token: str | None,
+) -> None:
+    if not configured:
+        return
+
+    token: str | None = None
+    if x_admin_token:
+        token = x_admin_token.strip()
+    elif authorization:
+        parts = authorization.strip().split(" ", 1)
+        if len(parts) == 2 and parts[0].lower() == "bearer":
+            token = parts[1].strip()
+        else:
+            raise HTTPException(status_code=403, detail="Invalid Authorization header")
+
+    if not token:
+        raise HTTPException(status_code=401, detail="Missing admin authentication token")
+    if not hmac.compare_digest(configured, token):
+        raise HTTPException(status_code=403, detail="Invalid admin authentication token")
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     cfg = settings or load_settings()
     db = TicketDB(cfg.db_path)
@@ -59,7 +83,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return JSONResponse(content={"status": "ok", "db": "ok", "tickets_total": db.count()})
 
     @app.get("/api/tickets")
-    def list_tickets(limit: int = Query(default=25, ge=1, le=200)) -> dict[str, Any]:
+    def list_tickets(
+        limit: int = Query(default=25, ge=1, le=200),
+        authorization: str | None = Header(default=None),
+        x_admin_token: str | None = Header(default=None),
+    ) -> dict[str, Any]:
+        _verify_admin_token(cfg.admin_token, authorization, x_admin_token)
         return {
             "tickets": db.list_recent(limit=limit),
             "stats": db.stats(),
@@ -72,35 +101,53 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     ) -> dict[str, Any]:
         _verify_webhook_secret(cfg.webhook_secret, x_webhook_secret)
 
-        existing = db.get_by_event_id(payload.event_id)
-        if existing is not None:
-            return {"status": "duplicate", "ticket": existing}
-
-        triage = classify_ticket(
-            message=payload.message,
+        created_at = datetime.now(UTC).isoformat()
+        claimed = db.claim_event(
+            event_id=payload.event_id,
             user=payload.user,
             channel=payload.channel,
-            settings=cfg,
+            message=payload.message,
+            created_at=created_at,
         )
+        if not claimed:
+            existing = db.get_by_event_id(payload.event_id)
+            return {"status": "duplicate", "ticket": existing}
 
-        record: dict[str, Any] = {
-            "event_id": payload.event_id,
-            "user": payload.user,
-            "channel": payload.channel,
-            "message": payload.message,
-            "category": triage.category,
-            "priority": triage.priority,
-            "summary": triage.summary,
-            "draft_reply": triage.draft_reply,
-            "classifier_mode": triage.classifier_mode,
-            "notify_status": "pending",
-            "created_at": datetime.now(UTC).isoformat(),
-        }
-        record["notify_status"] = send_telegram_alert(record, cfg)
+        try:
+            triage = classify_ticket(
+                message=payload.message,
+                user=payload.user,
+                channel=payload.channel,
+                settings=cfg,
+            )
 
-        saved, created = db.insert(record)
-        status = "processed" if created else "duplicate"
-        return {"status": status, "ticket": saved}
+            record: dict[str, Any] = {
+                "event_id": payload.event_id,
+                "user": payload.user,
+                "channel": payload.channel,
+                "message": payload.message,
+                "category": triage.category,
+                "priority": triage.priority,
+                "summary": triage.summary,
+                "draft_reply": triage.draft_reply,
+                "classifier_mode": triage.classifier_mode,
+                "notify_status": "pending",
+                "created_at": created_at,
+            }
+            notify_status = send_telegram_alert(record, cfg)
+            saved = db.complete_ticket(
+                event_id=payload.event_id,
+                category=triage.category,
+                priority=triage.priority,
+                summary=triage.summary,
+                draft_reply=triage.draft_reply,
+                classifier_mode=triage.classifier_mode,
+                notify_status=notify_status,
+            )
+            return {"status": "processed", "ticket": saved}
+        except Exception:
+            db.release_claim(payload.event_id)
+            raise
 
     return app
 

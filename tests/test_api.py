@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import MagicMock
 
@@ -8,7 +11,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app.classifier import classify_ticket
+from app.classifier import classify_fallback, classify_ticket
 from app.config import Settings
 from app.main import create_app
 from app.notifier import send_telegram_alert
@@ -246,3 +249,127 @@ def test_telegram_notifier_retries_and_backoff(monkeypatch: pytest.MonkeyPatch) 
     monkeypatch.setattr(httpx, "post", lambda *a, **kw: MagicMock(status_code=400))
     assert send_telegram_alert(ticket, cfg, sleep_fn=sleeps.append) == "failed_400"
     assert sleeps == []
+
+
+def test_fallback_classifier_edge_cases_and_russian_replies() -> None:
+    ru_double = classify_fallback("Деньги списали дважды, подписка не активировалась")
+    assert ru_double.category == "payment"
+    assert ru_double.priority == "high"
+    assert "оплате" in ru_double.draft_reply
+
+    ru_login = classify_fallback("Не могу войти в аккаунт")
+    assert ru_login.category == "account"
+    assert ru_login.priority == "medium"
+    assert "аккаунт" in ru_login.draft_reply
+
+    en_download = classify_fallback("Where can I download the app?")
+    assert en_download.category == "other"
+    assert en_download.priority == "low"
+    assert "support engineer" in en_download.draft_reply.lower()
+
+    en_charged = classify_fallback("I was charged twice for my subscription")
+    assert en_charged.category == "payment"
+    assert en_charged.priority == "high"
+    assert "billing" in en_charged.draft_reply.lower()
+
+
+def test_fallback_eval_dataset_accuracy() -> None:
+    eval_path = Path(__file__).resolve().parent / "eval_cases.json"
+    cases = json.loads(eval_path.read_text(encoding="utf-8"))
+    assert len(cases) == 32
+
+    cat_correct = 0
+    prio_correct = 0
+    for case in cases:
+        result = classify_fallback(case["message"])
+        if result.category == case["expected_category"]:
+            cat_correct += 1
+        if result.priority == case["expected_priority"]:
+            prio_correct += 1
+
+    assert cat_correct / len(cases) >= 0.90
+    assert prio_correct / len(cases) >= 0.90
+
+
+def test_concurrent_duplicate_webhooks_process_only_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app import main as main_module
+
+    real_classify = main_module.classify_ticket
+    real_notify = main_module.send_telegram_alert
+
+    lock = threading.Lock()
+    classify_calls = 0
+    notify_calls = 0
+
+    def slow_classify(*args: object, **kwargs: object):
+        nonlocal classify_calls
+        with lock:
+            classify_calls += 1
+        time.sleep(0.05)
+        return real_classify(*args, **kwargs)  # type: ignore[arg-type]
+
+    def tracked_notify(*args: object, **kwargs: object):
+        nonlocal notify_calls
+        with lock:
+            notify_calls += 1
+        return real_notify(*args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(main_module, "classify_ticket", slow_classify)
+    monkeypatch.setattr(main_module, "send_telegram_alert", tracked_notify)
+
+    client = make_client(tmp_path)
+    payload = {
+        "event_id": "evt-race-999",
+        "user": "race@acme.io",
+        "channel": "web",
+        "message": "Production API is down with HTTP 500 error.",
+    }
+
+    barrier = threading.Barrier(5)
+
+    def send_one(_: int) -> dict[str, object]:
+        barrier.wait()
+        resp = client.post("/webhook/ticket", json=payload)
+        assert resp.status_code == 200
+        return resp.json()
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        results = list(pool.map(send_one, range(5)))
+
+    statuses = [r["status"] for r in results]
+    assert statuses.count("processed") == 1
+    assert statuses.count("duplicate") == 4
+    assert classify_calls == 1
+    assert notify_calls == 1
+    assert client.get("/health").json()["tickets_total"] == 1
+
+
+def test_admin_token_protects_tickets_endpoint(tmp_path: Path) -> None:
+    # Open when ADMIN_TOKEN is unset
+    open_client = make_client(tmp_path / "open")
+    assert open_client.get("/api/tickets").status_code == 200
+
+    # Protected when ADMIN_TOKEN is set
+    protected = make_client(tmp_path / "protected", admin_token="adm-secret-123")
+
+    missing = protected.get("/api/tickets")
+    assert missing.status_code == 401
+
+    wrong_bearer = protected.get("/api/tickets", headers={"Authorization": "Bearer wrong-token"})
+    assert wrong_bearer.status_code == 403
+
+    wrong_scheme = protected.get("/api/tickets", headers={"Authorization": "Basic adm-secret-123"})
+    assert wrong_scheme.status_code == 403
+
+    wrong_header = protected.get("/api/tickets", headers={"X-Admin-Token": "wrong-token"})
+    assert wrong_header.status_code == 403
+
+    ok_bearer = protected.get("/api/tickets", headers={"Authorization": "Bearer adm-secret-123"})
+    assert ok_bearer.status_code == 200
+    assert "tickets" in ok_bearer.json()
+
+    ok_header = protected.get("/api/tickets", headers={"X-Admin-Token": "adm-secret-123"})
+    assert ok_header.status_code == 200
+    assert "tickets" in ok_header.json()
