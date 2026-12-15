@@ -24,9 +24,7 @@ class TicketWebhookIn(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
 
 
-def _verify_webhook_secret(
-    configured: str, provided: str | None
-) -> None:
+def _verify_webhook_secret(configured: str, provided: str | None) -> None:
     if not configured:
         return
     if not provided:
@@ -58,9 +56,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 status_code=503,
                 content={"status": "error", "db": "unreachable", "tickets_total": 0},
             )
-        return JSONResponse(
-            content={"status": "ok", "db": "ok", "tickets_total": db.count()}
-        )
+        return JSONResponse(content={"status": "ok", "db": "ok", "tickets_total": db.count()})
 
     @app.get("/api/tickets")
     def list_tickets(limit: int = Query(default=25, ge=1, le=200)) -> dict[str, Any]:

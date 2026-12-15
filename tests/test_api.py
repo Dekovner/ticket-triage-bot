@@ -61,9 +61,7 @@ def test_valid_ticket_triage_and_listing(tmp_path: Path) -> None:
     assert listing["stats"]["by_priority"] == {"high": 1}
 
 
-def test_duplicate_event_id_is_idempotent(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_duplicate_event_id_is_idempotent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     classify_calls = 0
     notify_calls = 0
 
@@ -182,9 +180,7 @@ def test_llm_classifier_success_and_fallback(monkeypatch: pytest.MonkeyPatch) ->
     # Malformed JSON from LLM triggers deterministic fallback
     bad_json_resp = MagicMock()
     bad_json_resp.raise_for_status.return_value = None
-    bad_json_resp.json.return_value = {
-        "choices": [{"message": {"content": "not valid json"}}]
-    }
+    bad_json_resp.json.return_value = {"choices": [{"message": {"content": "not valid json"}}]}
     monkeypatch.setattr(httpx, "post", lambda *a, **kw: bad_json_resp)
 
     fallback_bad = classify_ticket("Invoice payment declined", "u", "email", settings)

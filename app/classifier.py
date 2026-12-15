@@ -25,27 +25,83 @@ SYSTEM_PROMPT = (
 
 CATEGORY_KEYWORDS: dict[Category, tuple[str, ...]] = {
     "payment": (
-        "payment", "invoice", "billing", "card", "charged", "refund",
-        "stripe", "declined", "subscription", "receipt", "double charge",
+        "payment",
+        "invoice",
+        "billing",
+        "card",
+        "charged",
+        "refund",
+        "stripe",
+        "declined",
+        "subscription",
+        "receipt",
+        "double charge",
     ),
     "dns": (
-        "dns", "ssl", "tls", "certificate", "domain", "cname", "nameserver",
-        "mx record", "https", "nxdomain", "cloudflare", "a record",
+        "dns",
+        "ssl",
+        "tls",
+        "certificate",
+        "domain",
+        "cname",
+        "nameserver",
+        "mx record",
+        "https",
+        "nxdomain",
+        "cloudflare",
+        "a record",
     ),
     "bug": (
-        "bug", "crash", "error", "500", "502", "503", "exception", "broken",
-        "timeout", "freeze", "fails", "stack trace", "outage", "down",
+        "bug",
+        "crash",
+        "error",
+        "500",
+        "502",
+        "503",
+        "exception",
+        "broken",
+        "timeout",
+        "freeze",
+        "fails",
+        "stack trace",
+        "outage",
+        "down",
     ),
     "account": (
-        "login", "password", "2fa", "mfa", "locked", "access", "account",
-        "permission", "sso", "token", "reset", "invite", "role",
+        "login",
+        "password",
+        "2fa",
+        "mfa",
+        "locked",
+        "access",
+        "account",
+        "permission",
+        "sso",
+        "token",
+        "reset",
+        "invite",
+        "role",
     ),
 }
 
 HIGH_PRIORITY_TERMS = (
-    "urgent", "outage", "down", "production", "prod", "500", "502", "503",
-    "double charge", "charged twice", "declined", "failed payment",
-    "ssl expired", "certificate expired", "locked out", "critical", "asap",
+    "urgent",
+    "outage",
+    "down",
+    "production",
+    "prod",
+    "500",
+    "502",
+    "503",
+    "double charge",
+    "charged twice",
+    "declined",
+    "failed payment",
+    "ssl expired",
+    "certificate expired",
+    "locked out",
+    "critical",
+    "asap",
 )
 
 DRAFT_REPLIES: dict[Category, str] = {
@@ -97,9 +153,7 @@ def classify_fallback(message: str) -> TriageResult:
     )
 
 
-def _classify_via_llm(
-    message: str, user: str, channel: str, settings: Settings
-) -> TriageResult:
+def _classify_via_llm(message: str, user: str, channel: str, settings: Settings) -> TriageResult:
     headers = {
         "Authorization": f"Bearer {settings.llm_api_key}",
         "Content-Type": "application/json",
@@ -134,9 +188,7 @@ def _classify_via_llm(
     )
 
 
-def classify_ticket(
-    message: str, user: str, channel: str, settings: Settings
-) -> TriageResult:
+def classify_ticket(message: str, user: str, channel: str, settings: Settings) -> TriageResult:
     if not settings.llm_api_key:
         return classify_fallback(message)
     try:

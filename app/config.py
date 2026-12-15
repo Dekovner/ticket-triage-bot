@@ -20,9 +20,7 @@ def load_settings() -> Settings:
     return Settings(
         db_path=os.getenv("DB_PATH", "./data/tickets.db"),
         webhook_secret=os.getenv("WEBHOOK_SECRET", "").strip(),
-        llm_api_url=os.getenv(
-            "LLM_API_URL", "https://api.openai.com/v1/chat/completions"
-        ).strip(),
+        llm_api_url=os.getenv("LLM_API_URL", "https://api.openai.com/v1/chat/completions").strip(),
         llm_api_key=os.getenv("LLM_API_KEY", "").strip(),
         llm_model=os.getenv("LLM_MODEL", "gpt-4o-mini").strip(),
         tg_bot_token=os.getenv("TG_BOT_TOKEN", "").strip(),

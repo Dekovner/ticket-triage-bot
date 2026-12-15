@@ -55,9 +55,7 @@ class TicketDB:
 
     def get_by_event_id(self, event_id: str) -> dict[str, Any] | None:
         with self._connect() as conn:
-            row = conn.execute(
-                "SELECT * FROM tickets WHERE event_id = ?", (event_id,)
-            ).fetchone()
+            row = conn.execute("SELECT * FROM tickets WHERE event_id = ?", (event_id,)).fetchone()
             return dict(row) if row else None
 
     def insert(self, record: dict[str, Any]) -> tuple[dict[str, Any], bool]:
@@ -94,9 +92,7 @@ class TicketDB:
 
     def stats(self) -> dict[str, Any]:
         with self._connect() as conn:
-            total = int(
-                conn.execute("SELECT COUNT(*) AS cnt FROM tickets").fetchone()["cnt"]
-            )
+            total = int(conn.execute("SELECT COUNT(*) AS cnt FROM tickets").fetchone()["cnt"])
             cat_rows = conn.execute(
                 "SELECT category, COUNT(*) AS cnt FROM tickets GROUP BY category"
             ).fetchall()
