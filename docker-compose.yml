@@ -1,0 +1,17 @@
+services:
+  triage-bot:
+    build: .
+    container_name: ticket-triage-bot
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DB_PATH: /data/tickets.db
+    volumes:
+      - triage_data:/data
+
+volumes:
+  triage_data:
